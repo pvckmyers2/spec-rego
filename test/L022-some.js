@@ -101,4 +101,11 @@ test('some … in still iterates', () => {
   assert.deepEqual(bindings('some y, {"a": x} in [{"a": 1}]; x == 1'), [{ x: 1, y: 0 }]);
   assert.deepEqual(bindings('some input.a[0] in [2]; true'), [{}]);
   assert.deepEqual(bindings('some 2 in input.a; true'), [{}]);
+  // A member term that is a call is evaluated and matched, builtin or function.
+  assert.deepEqual(bindings('some count([1]) in [1]; true'), [{}]);
+  assert.deepEqual(bindings('some count([1]) in [2]; true'), []);
+  assert.deepEqual(bindings('some 1 + 1 in [2]; true'), [{}]);
+  assert.deepEqual(bindings('some count([1]), v in [9, 8]; v == 8'), [{ v: 8 }]);
+  const fn = ['package t\nf(x) := x + 1\np if { some f(1) in [2] }'];
+  assert.deepEqual(bindings('data.t.p = x', { modules: fn }), [{ x: true }]);
 });
